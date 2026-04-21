@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة أتمتة المناقصات الحكومية</title>
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --accent: #3b82f6; }
+        body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 2rem; display: flex; justify-content: center; }
+        .container { background: var(--card); padding: 2rem; border-radius: 12px; width: 100%; max-width: 600px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.5); }
+        h1 { text-align: center; color: var(--accent); }
+        input, button { width: 100%; padding: 1rem; margin-top: 1rem; border-radius: 8px; border: none; font-size: 1rem; box-sizing: border-box; font-family: inherit;}
+        input { background: #334155; color: white; }
+        button { background: var(--accent); color: white; font-weight: bold; cursor: pointer; transition: background 0.3s; }
+        button:hover { background: #2563eb; }
+        #resultBox { margin-top: 2rem; padding: 1.5rem; background: #0f172a; border-left: 4px solid var(--accent); display: none; white-space: pre-wrap; line-height: 1.8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>أتمتة العروض الفنية</h1>
+        <p style="text-align: center; color: #94a3b8;">حوّل تفاصيل كراسة الشروط إلى عرض فني احترافي في ثوانٍ</p>
+        
+        <input type="text" id="companyName" placeholder="اسم شركتك (مثال: مؤسسة الأفق للمقاولات)">
+        <input type="text" id="projectName" placeholder="اسم المناقصة (مثال: صيانة شبكات الإنارة)">
+        <input type="number" id="budget" placeholder="الميزانية المقترحة بالريال">
+        
+        <button onclick="generateProposal()">توليد العرض الفني الآن</button>
+        
+        <div id="resultBox"></div>
+    </div>
+
+    <script>
+        async function generateProposal() {
+            const btn = document.querySelector('button');
+            const resultBox = document.getElementById('resultBox');
+            
+            btn.innerText = "جاري هندسة العرض...";
+            
+            const payload = {
+                companyName: document.getElementById('companyName').value,
+                projectName: document.getElementById('projectName').value,
+                budget: document.getElementById('budget').value
+            };
+
+            try {
+                const response = await fetch('/api/generate-tender', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await response.json();
+                resultBox.style.display = 'block';
+                resultBox.innerText = data.proposal;
+                btn.innerText = "تم التوليد بنجاح!";
+            } catch (error) {
+                alert("حدث خطأ في الاتصال بالخادم.");
+                btn.innerText = "توليد العرض الفني الآن";
+            }
+        }
+    </script>
+</body>
+</html>
